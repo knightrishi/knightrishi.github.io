@@ -1328,3 +1328,226 @@
     .modal-actions { flex-direction: column; }
     .modal-actions a { width: 100%; justify-content: center; }
   }
+
+  /* ================= NEUBRUTALISM CUSTOM CURSOR ================= */
+
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 5 L5 26 L11.5 20.5 L16 29 L19.5 27.2 L15 18.8 L24 18.8 Z' fill='%23000000'/%3E%3Cpath d='M2 2 L2 23 L8.5 17.5 L13 26 L16.5 24.2 L12 15.8 L21 15.8 Z' fill='%23FFDE59' stroke='%23000000' stroke-width='2.4' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2, auto;
+    }
+
+    a, button, .project-card, .filter-btn, .modal-close, #chat-button, #send-chat, [role="button"] {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 5 L5 26 L11.5 20.5 L16 29 L19.5 27.2 L15 18.8 L24 18.8 Z' fill='%23000000'/%3E%3Cpath d='M2 2 L2 23 L8.5 17.5 L13 26 L16.5 24.2 L12 15.8 L21 15.8 Z' fill='%23FF5C35' stroke='%23000000' stroke-width='2.4' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2, pointer;
+    }
+
+    html.nb-cursor-active,
+    html.nb-cursor-active * {
+      cursor: none !important;
+    }
+  }
+
+  .nb-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 99999;
+    pointer-events: none;
+    will-change: transform;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+  }
+
+  .nb-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .nb-cursor-inner {
+    position: relative;
+    transform: translate(-2px, -2px);
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nb-cursor-svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+    overflow: visible;
+    transform-origin: 2px 2px;
+    transition: transform 0.12s ease;
+  }
+
+  .nb-cursor-arrow-shadow {
+    fill: var(--charcoal);
+    transition: fill 0.12s ease;
+  }
+
+  .nb-cursor-arrow-fill {
+    fill: var(--yellow);
+    stroke: var(--charcoal);
+    stroke-width: 2.4;
+    stroke-linejoin: miter;
+    transition: fill 0.12s ease, stroke 0.12s ease;
+  }
+
+  .nb-cursor-ibeam {
+    display: none;
+  }
+
+  .nb-cursor-ibeam-shadow {
+    fill: var(--charcoal);
+  }
+
+  .nb-cursor-ibeam-fill {
+    fill: var(--yellow);
+    stroke: var(--charcoal);
+    stroke-width: 2;
+    stroke-linejoin: miter;
+  }
+
+  /* Hovering interactive targets */
+  .nb-cursor.is-pointer .nb-cursor-arrow-fill {
+    fill: var(--coral);
+  }
+
+  .nb-cursor.is-pointer .nb-cursor-svg {
+    transform: scale(1.12);
+  }
+
+  /* Hovering project cards */
+  .nb-cursor.is-card .nb-cursor-arrow-fill {
+    fill: var(--mint);
+  }
+
+  /* Hovering text inputs */
+  .nb-cursor.is-text .nb-cursor-inner {
+    transform: translate(-16px, -16px);
+  }
+
+  .nb-cursor.is-text .nb-cursor-arrow {
+    display: none;
+  }
+
+  .nb-cursor.is-text .nb-cursor-ibeam {
+    display: block;
+  }
+
+  /* Dark background sections (#contact, footer) */
+  .nb-cursor.is-dark .nb-cursor-arrow-shadow,
+  .nb-cursor.is-dark .nb-cursor-ibeam-shadow {
+    fill: var(--coral);
+  }
+
+  .nb-cursor.is-dark.is-pointer .nb-cursor-arrow-shadow {
+    fill: var(--white);
+  }
+
+  /* Tactile click squash */
+  .nb-cursor.is-pressed .nb-cursor-inner {
+    transform: translate(1px, 1px) scale(0.9);
+  }
+
+  .nb-cursor.is-text.is-pressed .nb-cursor-inner {
+    transform: translate(-15px, -15px) scale(0.92);
+  }
+
+  /* Contextual tag badge on project cards / links */
+  .nb-cursor-badge {
+    position: absolute;
+    top: 22px;
+    left: 20px;
+    background: var(--yellow);
+    color: var(--charcoal);
+    border: 2.5px solid var(--charcoal);
+    box-shadow: 3px 3px 0px var(--charcoal);
+    border-radius: 4px;
+    padding: 0.12rem 0.45rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-4px, -4px) scale(0.85);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+
+  .nb-cursor.is-card .nb-cursor-badge {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+
+  /* Trailing brutalist accent square */
+  .nb-cursor-trail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    background: var(--pink);
+    border: 2px solid var(--charcoal);
+    box-shadow: 2px 2px 0px var(--charcoal);
+    border-radius: 2px;
+    z-index: 99998;
+    pointer-events: none;
+    will-change: transform;
+    opacity: 0;
+    transition: opacity 0.14s ease, background 0.14s ease, width 0.14s ease, height 0.14s ease;
+  }
+
+  .nb-cursor-trail.is-visible {
+    opacity: 1;
+  }
+
+  .nb-cursor-trail.is-pointer {
+    background: var(--mint);
+    width: 13px;
+    height: 13px;
+  }
+
+  .nb-cursor-trail.is-text {
+    opacity: 0 !important;
+  }
+
+  .nb-cursor-trail.is-dark {
+    box-shadow: 2px 2px 0px var(--yellow);
+  }
+
+  /* Click burst square */
+  .nb-cursor-burst {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border: 2.5px solid var(--charcoal);
+    background: var(--yellow);
+    box-shadow: 2px 2px 0px var(--charcoal);
+    z-index: 99997;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+    animation: nbCursorBurst 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes nbCursorBurst {
+    0% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(2.1) rotate(45deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nb-cursor-trail,
+    .nb-cursor-burst {
+      display: none !important;
+    }
+    .nb-cursor-inner,
+    .nb-cursor-svg,
+    .nb-cursor-badge {
+      transition: none;
+    }
+  }

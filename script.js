@@ -290,4 +290,148 @@ const API_URL = "https://ai-portfolio-backend-fl2t.onrender.com/ask";
   } else {
     console.warn("AI chat widget not found in HTML.");
   }
+
+  // ---------- Neubrutalism Custom Cursor ----------
+
+  const supportsFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  if (supportsFinePointer) {
+    document.documentElement.classList.add("nb-cursor-active");
+
+    const cursorEl = document.createElement("div");
+    cursorEl.className = "nb-cursor";
+    cursorEl.setAttribute("aria-hidden", "true");
+    cursorEl.innerHTML = `
+      <div class="nb-cursor-inner">
+        <svg class="nb-cursor-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="nb-cursor-arrow">
+            <path class="nb-cursor-arrow-shadow" d="M5 5 L5 26 L11.5 20.5 L16 29 L19.5 27.2 L15 18.8 L24 18.8 Z"/>
+            <path class="nb-cursor-arrow-fill" d="M2 2 L2 23 L8.5 17.5 L13 26 L16.5 24.2 L12 15.8 L21 15.8 Z"/>
+          </g>
+          <g class="nb-cursor-ibeam">
+            <path class="nb-cursor-ibeam-shadow" d="M12 6 H24 V10 H20 V26 H24 V30 H12 V26 H16 V10 H12 Z"/>
+            <path class="nb-cursor-ibeam-fill" d="M10 4 H22 V8 H18 V24 H22 V28 H10 V24 H14 V8 H10 Z"/>
+          </g>
+        </svg>
+        <span class="nb-cursor-badge">VIEW ↗</span>
+      </div>
+    `;
+
+    const trailEl = document.createElement("div");
+    trailEl.className = "nb-cursor-trail";
+    trailEl.setAttribute("aria-hidden", "true");
+
+    document.body.appendChild(trailEl);
+    document.body.appendChild(cursorEl);
+
+    const interactiveSelector = [
+      "a",
+      "button",
+      ".project-card",
+      ".filter-btn",
+      ".modal-close",
+      "#chat-button",
+      "#send-chat",
+      ".cap-item",
+      ".service-card",
+      "[role='button']"
+    ].join(", ");
+
+    const textSelector = "input[type='text'], input[type='email'], input:not([type]), textarea";
+
+    let mouseX = -100;
+    let mouseY = -100;
+    let trailX = -100;
+    let trailY = -100;
+    let hasMoved = false;
+    let rafId = null;
+
+    function updateCursorState(target) {
+      if (!target || !(target instanceof Element)) return;
+
+      const isText = Boolean(target.closest(textSelector));
+      const isCard = !isText && Boolean(target.closest(".project-card")) && !target.closest(".card-link");
+      const isPointer = !isText && Boolean(target.closest(interactiveSelector));
+      const isDark = Boolean(target.closest("#contact, .footer")) && !target.closest(".contact-form");
+
+      cursorEl.classList.toggle("is-text", isText);
+      cursorEl.classList.toggle("is-card", isCard);
+      cursorEl.classList.toggle("is-pointer", isPointer);
+      cursorEl.classList.toggle("is-dark", isDark);
+
+      trailEl.classList.toggle("is-text", isText);
+      trailEl.classList.toggle("is-pointer", isPointer);
+      trailEl.classList.toggle("is-dark", isDark);
+    }
+
+    function animateTrail() {
+      trailX += (mouseX + 18 - trailX) * 0.24;
+      trailY += (mouseY + 20 - trailY) * 0.24;
+      trailEl.style.transform = `translate3d(${trailX}px, ${trailY}px, 0)`;
+
+      if (Math.abs(mouseX + 18 - trailX) > 0.2 || Math.abs(mouseY + 20 - trailY) > 0.2) {
+        rafId = requestAnimationFrame(animateTrail);
+      } else {
+        rafId = null;
+      }
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorEl.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+
+      if (!hasMoved) {
+        hasMoved = true;
+        trailX = mouseX + 18;
+        trailY = mouseY + 20;
+        trailEl.style.transform = `translate3d(${trailX}px, ${trailY}px, 0)`;
+        cursorEl.classList.add("is-visible");
+        trailEl.classList.add("is-visible");
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(animateTrail);
+      }
+
+      updateCursorState(e.target);
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+
+      cursorEl.classList.add("is-pressed");
+
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const burst = document.createElement("div");
+        burst.className = "nb-cursor-burst";
+        burst.style.left = `${e.clientX}px`;
+        burst.style.top = `${e.clientY}px`;
+        document.body.appendChild(burst);
+        burst.addEventListener("animationend", () => burst.remove(), { once: true });
+      }
+    });
+
+    document.addEventListener("pointerup", () => {
+      cursorEl.classList.remove("is-pressed");
+    });
+
+    window.addEventListener("scroll", () => {
+      if (!hasMoved) return;
+      const underPointer = document.elementFromPoint(mouseX, mouseY);
+      if (underPointer) updateCursorState(underPointer);
+    }, { passive: true });
+
+    document.addEventListener("mouseleave", () => {
+      cursorEl.classList.remove("is-visible");
+      trailEl.classList.remove("is-visible");
+      hasMoved = false;
+    });
+
+    window.addEventListener("blur", () => {
+      cursorEl.classList.remove("is-visible", "is-pressed");
+      trailEl.classList.remove("is-visible");
+      hasMoved = false;
+    });
+  }
 });
