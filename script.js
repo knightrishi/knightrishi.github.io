@@ -1,4 +1,3 @@
-
 const modals = {
   parabit: {
     label: 'Desktop · Enterprise · Transportation',
@@ -14,7 +13,7 @@ const modals = {
       'MySQL persistence with optimized query design'
     ],
     tech: ['Java', 'JavaFX', 'Swing', 'MySQL', 'JDBC'],
-    github: "https://github.com/knightrishi/ParabitINSS"
+    github: 'https://github.com/knightrishi/ParabitINSS'
   },
   lifeline: {
     label: 'Full-Stack · Production · Healthcare',
@@ -47,6 +46,23 @@ const modals = {
     ],
     tech: ['React', 'Node.js', 'Express.js', 'MongoDB'],
     github: 'https://github.com/knightrishi/Darshan-Ease'
+  },
+  'year-in-lyrics': {
+    label: 'Full-Stack · Production · Creative',
+    title: 'Year in Lyrics',
+    tagline: 'Interactive year-in-review studio that turns your 2026 memories into an editorial 9:16 vinyl music poster and original lyrics',
+    challenge: 'Build a personal, poetic alternative to generic year-in-review recaps — combining multi-step storytelling, live-editable poster design, high-resolution export, and ambient audio playback with zero login required.',
+    solution: 'Next.js 16 (App Router) and React 19 with TypeScript and Tailwind CSS v4. Pairs a seeded combinatorial lyric engine (with optional Gemini/OpenAI API upgrades), a dual-deck crossfading MP3 audio player, free neural voice playback via Edge TTS, and crisp 1080×1920 PNG poster export.',
+    arch: [
+      '8-step interactive quiz with live theme preview and optional duotone cover photo upload',
+      'Seeded combinatorial lyric, title, and tracklist generator with repeat-avoidance history',
+      'Dual-deck HTML5 audio engine with smooth genre crossfading and vocal auto-ducking',
+      'Editable 9:16 vinyl poster studio exporting at 1080×1920 PNG via html-to-image',
+      'Dual deployment support: full server API routes locally/on Vercel, static export on GitHub Pages'
+    ],
+    tech: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS v4', 'html-to-image', 'Lucide React', 'msedge-tts', 'HTML5 Audio API', 'GitHub Actions'],
+    github: 'https://github.com/knightrishi/Year-in-Lyrics',
+    live: 'https://yearinlyrics.vercel.app/'
   },
   travelers: {
     label: 'Frontend · MVP · Travel',
@@ -83,8 +99,8 @@ const modals = {
   search: {
     label: 'Backend · Production · DevTools',
     title: 'Distributed Search Engine',
-    tagline: 'Search at scale -across distributed nodes, without Elasticsearch',
-    challenge: 'Implement a production-grade distributed search engine from scratch in Java and Spring Boot -covering web crawling, tokenization, TF-IDF ranking, consistent hashing for shard coordination, and a scatter-gather query engine. No Lucene. No Elasticsearch.',
+    tagline: 'Search at scale - across distributed nodes, without Elasticsearch',
+    challenge: 'Implement a production-grade distributed search engine from scratch in Java and Spring Boot - covering web crawling, tokenization, TF-IDF ranking, consistent hashing for shard coordination, and a scatter-gather query engine. No Lucene. No Elasticsearch.',
     solution: 'Java + Spring Boot distributed system with a BFS web crawler parsing robots.txt, a custom tokenizer and inverted index, TF-IDF scoring from scratch, consistent hashing for shard routing, and a scatter-gather REST API with boolean query support. Deployed via Docker Compose.',
     arch: [
       'BFS web crawler with robots.txt compliance',
@@ -97,14 +113,16 @@ const modals = {
     tech: ['Java', 'Spring Boot', 'Distributed Systems', 'TF-IDF', 'Docker'],
     github: 'https://github.com/knightrishi/distributed-search-engine'
   }
-
 };
-
 
 function openModal(key) {
   const m = modals[key];
   if (!m) return;
-  document.getElementById('modal-body').innerHTML = `
+  const modalBody = document.getElementById('modal-body');
+  const modalOverlay = document.getElementById('modal-overlay');
+  if (!modalBody || !modalOverlay) return;
+
+  modalBody.innerHTML = `
     <div class="modal-label">${m.label}</div>
     <h2 class="modal-title">${m.title}</h2>
     <p class="modal-tagline">${m.tagline}</p>
@@ -130,17 +148,25 @@ function openModal(key) {
     </div>
     <div class="modal-actions">
       <a class="btn-primary" href="${m.github}" target="_blank" style="font-size:0.85rem;padding:0.7rem 1.4rem;">View on GitHub ↗</a>
+      ${m.live ? `<a class="btn-secondary" href="${m.live}" target="_blank" style="font-size:0.85rem;padding:0.7rem 1.4rem;">Live Demo ↗</a>` : ''}
       <a class="btn-secondary" href="#contact" onclick="closeModal()" style="font-size:0.85rem;padding:0.7rem 1.4rem;">Start similar project</a>
     </div>
   `;
-  document.getElementById('modal-overlay').classList.add('open');
+  modalOverlay.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
 function closeModal(e) {
-  if (e && e.target !== document.getElementById('modal-overlay') && e.type !== 'click') return;
-  if (e && e.currentTarget === document.getElementById('modal-content')) return;
-  document.getElementById('modal-overlay').classList.remove('open');
+  const modalOverlay = document.getElementById('modal-overlay');
+  const modalContent = document.getElementById('modal-content');
+  if (!modalOverlay) return;
+
+  // If called from a click event inside the modal content (and not a close button/link), ignore it
+  if (e && modalContent && modalContent.contains(e.target) && !e.target.closest('.modal-close') && !e.target.closest('a[href="#contact"]')) {
+    return;
+  }
+
+  modalOverlay.classList.remove('open');
   document.body.style.overflow = '';
 }
 
@@ -148,30 +174,27 @@ function closeModal(e) {
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  // ---------- Project Cards ----------
-
-  document.querySelectorAll(".project-card").forEach((card) => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".card-link")) return;
-      openModal(card.dataset.modal);
-    });
+  // ---------- Project Cards (Event Delegation) ----------
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".card-link")) return;
+    const card = e.target.closest(".project-card");
+    if (!card) return;
+    const modalKey = card.dataset.modal;
+    if (modalKey) openModal(modalKey);
   });
 
   // ---------- Modal ----------
-
   const modalOverlay = document.getElementById("modal-overlay");
   const modalContent = document.getElementById("modal-content");
 
   if (modalOverlay) {
     modalOverlay.addEventListener("click", closeModal);
   }
-
   if (modalContent) {
     modalContent.addEventListener("click", (e) => e.stopPropagation());
   }
 
   // ---------- Filters ----------
-
   const activeFilters = {
     type: "all",
     industry: "all",
@@ -213,20 +236,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ---------- AI CHAT ----------
-
   const chatButton = document.getElementById("chat-button");
   const chatBox = document.getElementById("chat-box");
   const chatMessages = document.getElementById("chat-messages");
   const chatInput = document.getElementById("chat-question");
   const sendButton = document.getElementById("send-chat");
 
-  if (
-    chatButton &&
-    chatBox &&
-    chatMessages &&
-    chatInput &&
-    sendButton
-  ) {
+  if (chatButton && chatBox && chatMessages && chatInput && sendButton) {
     chatButton.addEventListener("click", () => {
       chatBox.classList.toggle("open");
     });
@@ -247,9 +263,9 @@ document.addEventListener("DOMContentLoaded", () => {
       chatMessages.appendChild(loading);
 
       chatMessages.scrollTop = chatMessages.scrollHeight;
-const API_URL = "https://ai-portfolio-backend-fl2t.onrender.com/ask";
+      const API_URL = "https://ai-portfolio-backend-fl2t.onrender.com/ask";
       try {
-        const response = await fetch(API_URL  , {
+        const response = await fetch(API_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -292,7 +308,6 @@ const API_URL = "https://ai-portfolio-backend-fl2t.onrender.com/ask";
   }
 
   // ---------- Neubrutalism Custom Cursor ----------
-
   const supportsFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   if (supportsFinePointer) {
